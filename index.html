@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XO Online</title>
+<style>
+/* ══════════════════════════════════════════════
+    TOKENS
+══════════════════════════════════════════════ */
+:root {
+  --bg:        #0d0f1a;
+  --surface:   #161929;
+  --surface2:  #1e2338;
+  --border:    #2a2f4a;
+  --accent:    #6c63ff;
+  --accent2:   #ff6584;
+  --x-color:   #6c63ff;
+  --o-color:   #ff6584;
+  --text:      #e8eaf6;
+  --text-muted:#8892b0;
+  --success:   #43d98a;
+  --danger:    #ff5370;
+  --radius:    12px;
+  --radius-sm: 8px;
+  --shadow:    0 8px 32px rgba(0,0,0,.45);
+  --transition:.18s ease;
+  font-size: 15px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ─────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ══════════════════════════════════════════════
+    LAYOUT SHELL
+══════════════════════════════════════════════ */
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.view { display: none; flex-direction: column; flex: 1; }
+.view.active { display: flex; }
+
+/* ══════════════════════════════════════════════
+    NAV BAR
+══════════════════════════════════════════════ */
+.navbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.navbar-brand {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+.brand-x { color: var(--x-color); }
+.brand-o { color: var(--o-color); }
+.navbar-right { display: flex; align-items: center; gap: 12px; }
+.nav-user { font-size: .85rem; color: var(--text-muted); }
+.nav-user span { color: var(--text); font-weight: 600; }
+
+/* ══════════════════════════════════════════════
+    BUTTONS
+══════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 600;
+  transition: filter var(--transition), transform var(--transition), opacity var(--transition);
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-primary  { background: var(--accent);  color: #fff; }
+.btn-danger   { background: var(--danger);  color: #fff; }
+.btn-success  { background: var(--success); color: #0d0f1a; }
+.btn-ghost    { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-sm        { padding: 6px 12px; font-size: .8rem; }
+
+.btn:not(:disabled):hover { filter: brightness(1.12); }
+
+/* ══════════════════════════════════════════════
+    FORMS
+══════════════════════════════════════════════ */
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: .82rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+
+input[type=text], input[type=password] {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: .95rem;
+  outline: none;
+  transition: border-color var(--transition);
+  width: 100%;
+}
+input:focus { border-color: var(--accent); }
+
+/* ══════════════════════════════════════════════
+    AUTH VIEW
+══════════════════════════════════════════════ */
+#view-auth {
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(108,99,255,.18) 0%, transparent 70%);
+}
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow);
+}
+.auth-logo {
+  text-align: center;
+  font-size: 2.8rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+}
+.auth-subtitle { text-align: center; color: var(--text-muted); font-size: .85rem; margin-bottom: 28px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+.tab-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: .88rem;
+  cursor: pointer;
+  background: var(--surface2);
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+.tab-btn.active { background: var(--accent); color: #fff; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-error { color: var(--danger); font-size: .82rem; text-align: center; min-height: 18px; }
+
+/* ══════════════════════════════════════════════
+    SERVERS VIEW
+══════════════════════════════════════════════ */
+#view-servers { padding: 24px; gap: 20px; }
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.page-title { font-size: 1.3rem; font-weight: 700; }
+.page-subtitle { color: var(--text-muted); font-size: .85rem; margin-top: 2px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(108,99,255,.2); }
+.card-title { font-weight: 700; margin-bottom: 4px; }
+.card-sub   { font-size: .8rem; color: var(--text-muted); }
+.card-actions { display: flex; gap: 6px; margin-top: 14px; }
+
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center;
+  color: var(--text-muted);
+  padding: 48px 0;
+  font-size: .95rem;
+}
+.empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+/* ══════════════════════════════════════════════
+    ROOMS VIEW
+══════════════════════════════════════════════ */
+#view-rooms { padding: 24px; gap: 20px; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: .85rem; }
+.breadcrumb .sep { opacity: .5; }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+.room-card { cursor: pointer; }
+.room-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.badge-waiting  { background: rgba(108,99,255,.2); color: var(--accent); }
+.badge-playing  { background: rgba(255,101,132,.2); color: var(--o-color); }
+
+/* ══════════════════════════════════════════════
+    GAME VIEW
+══════════════════════════════════════════════ */
+#view-game {
+  padding: 0;
+  flex-direction: row;
+  overflow: hidden;
+  height: calc(100vh - 56px);
+}
+
+/* ── Game Left Panel ── */
+.game-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 24px;
+  overflow-y: auto;
+}
+.game-header {
+  text-align: center;
+  width: 100%;
+  max-width: 380px;
+}
+.game-room-name { font-size: 1rem; color: var(--text-muted); margin-bottom: 4px; }
+.game-status-msg {
+  font-size: 1.15rem;
+  font-weight: 700;
+  min-height: 28px;
+}
+.status-your-turn  { color: var(--success); }
+.status-their-turn { color: var(--text-muted); }
+.status-won        { color: var(--success); }
+.status-lost       { color: var(--danger); }
+.status-draw       { color: var(--accent); }
+.status-waiting    { color: var(--text-muted); animation: pulse 1.5s infinite; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* ── Scoreboard ── */
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  width: 100%;
+  max-width: 380px;
+}
+.score-player { flex: 1; text-align: center; }
+.score-name { font-size: .8rem; color: var(--text-muted); margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-symbol { font-size: 1.6rem; font-weight: 900; }
+.score-x { color: var(--x-color); }
+.score-o { color: var(--o-color); }
+.score-vs { color: var(--text-muted); font-size: .85rem; font-weight: 700; }
+
+/* ── Board ── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+}
+.cell {
+  aspect-ratio: 1;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+  user-select: none;
+}
+.cell:hover:not(.taken):not(.disabled) { background: var(--surface2); border-color: var(--accent); transform: scale(1.04); }
+.cell.taken  { cursor: default; }
+.cell.disabled { cursor: not-allowed; }
+.cell.x-mark { color: var(--x-color); border-color: var(--x-color); background: rgba(108,99,255,.08); }
+.cell.o-mark { color: var(--o-color); border-color: var(--o-color); background: rgba(255,101,132,.08); }
+.cell.winning-cell { animation: winPop .4s ease forwards; }
+
+@keyframes winPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1.08); }
+}
+
+/* ── Game Actions ── */
+.game-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ── Player Stats mini ── */
+.stats-mini {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  width: 100%;
+  max-width: 380px;
+}
+.stats-mini-title { font-size: .78rem; color: var(--text-muted); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.stats-row { display: flex; justify-content: space-around; }
+.stat-item { text-align: center; }
+.stat-val { font-size: 1.4rem; font-weight: 800; }
+.stat-lbl { font-size: .72rem; color: var(--text-muted); }
+.stat-win   { color: var(--success); }
+.stat-loss  { color: var(--danger); }
+.stat-draw  { color: var(--accent); }
+
+/* ── Chat Panel ── */
+.chat-panel {
+  width: 300px;
+  min-width: 260px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.chat-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: .9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; }
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chat-msg { max-width: 90%; }
+.chat-msg.mine { align-self: flex-end; }
+.chat-msg.theirs { align-self: flex-start; }
+.msg-name { font-size: .72rem; color: var(--text-muted); margin-bottom: 2px; }
+.msg-bubble {
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: .85rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.chat-msg.mine  .msg-bubble { background: var(--accent); color: #fff; border-bottom-left-radius: 3px; }
+.chat-msg.theirs .msg-bubble { background: var(--surface2); color: var(--text); border-bottom-right-radius: 3px; }
+.chat-input-row {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+.chat-input-row input {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: .85rem;
+}
+.chat-send-btn { padding: 8px 14px; font-size: .85rem; }
+
+/* ══════════════════════════════════════════════
+    MODAL
+══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from{transform:scale(.92);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; }
+.modal-form  { display: flex; flex-direction: column; gap: 14px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* ══════════════════════════════════════════════
+    TOAST
+══════════════════════════════════════════════ */
+#toast-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-size: .88rem;
+  white-space: nowrap;
+  animation: toastIn .25s ease;
+  pointer-events: auto;
+  box-shadow: var(--shadow);
+}
+.toast.success { border-color: var(--success); color: var(--success); }
+.toast.error   { border-color: var(--danger);  color: var(--danger);  }
+@keyframes toastIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══════════════════════════════════════════════
+    LOADING SPINNER
+══════════════════════════════════════════════ */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════════════
+    RESPONSIVE
+══════════════════════════════════════════════ */
+@media (max-width: 680px) {
+  #view-game { flex-direction: column; height: auto; overflow: auto; }
+  .chat-panel { width: 100%; min-width: unset; border-right: none; border-top: 1px solid var(--border); height: 280px; }
+  .board { max-width: 280px; }
+}
+@media (max-width: 420px) {
+  .auth-card { padding: 24px 18px; }
+  #view-servers, #view-rooms { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">إنشاء سيرفر</div>
+    <div class="modal-form" id="modal-form"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary btn-sm" id="modal-confirm-btn" onclick="confirmModal()">إنشاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+  <nav class="navbar" id="navbar" style="display:none">
+    <div class="navbar-brand"><span class="brand-x">X</span><span class="brand-o">O</span> Online</div>
+    <div class="navbar-right">
+      <div class="nav-user" id="nav-user-info"></div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </nav>
+
+  <div class="view active" id="view-auth">
+    <div class="auth-card">
+      <div class="auth-logo"><span class="brand-x">X</span><span class="brand-o">O</span></div>
+      <div class="auth-subtitle">العب XO أونلاين مع أصدقائك</div>
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">تسجيل دخول</button>
+        <button class="tab-btn"        onclick="switchTab('register')">حساب جديد</button>
+      </div>
+
+      <div class="auth-form" id="login-form">
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" id="login-username" placeholder="username" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"
+                 onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="auth-error" id="login-error"></div>
+        <button class="btn btn-primary" id="login-btn" onclick="doLogin()">دخول</button>
+      </div>
+
+      <div class="auth-form" id="register-form" style="display:none">
+        <div class="form-group">
+          <label>اسم المستخدم (حروف إنجليزية وأرقام)</label>
+          <input type="text" id="reg-username" placeholder="mygamertag" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>الاسم المعروض</label>
+          <input type="text" id="reg-displayname" placeholder="اسمك في اللعبة">
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="reg-password" placeholder="••••••••" autocomplete="new-password"
+                 onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="auth-error" id="register-error"></div>
+        <button class="btn btn-primary" id="register-btn" onclick="doRegister()">إنشاء حساب</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-servers">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🌐 السيرفرات</div>
+        <div class="page-subtitle">اختر سيرفراً للعب أو أنشئ واحداً جديداً</div>
+      </div>
+      <button class="btn btn-primary" onclick="openCreateServer()">+ سيرفر جديد</button>
+    </div>
+    <div class="grid" id="servers-grid">
+      <div class="empty-state"><div class="empty-icon">🌐</div>لا توجد سيرفرات بعد</div>
+    </div>
+  </div>
+
+  <div class="view" id="view-rooms">
+    <div class="breadcrumb">
+      <span style="cursor:pointer;color:var(--accent)" onclick="showServers()">السيرفرات</span>
+      <span class="sep">/</span>
+      <span class="current" id="room-server-name">—</span>
+    </div>
+    <div class="page-header">
+      <div>
+        <div class="page-title" id="rooms-title">الغرف</div>
+        <div class="page-subtitle">انضم لغرفة أو أنشئ غرفة جديدة</div>
+      </div>
+      <button class="btn btn-primary" onclick="openCreateRoom()">+ غرفة جديدة</button>
+    </div>
+    <div class="grid" id="rooms-grid">
+      <div class="empty-state"><div class="empty-icon">🚪</div>لا توجد غرف بعد</div>
+    </div>
+  </div>
+
+  <div class="view" id="view-game">
+
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-dot"></div>
+        شات الغرفة
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="اكتب رسالة..." maxlength="200"
+               onkeydown="if(event.key==='Enter')sendChatMessage()">
+        <button class="btn btn-primary chat-send-btn" onclick="sendChatMessage()">إرسال</button>
+      </div>
+    </div>
+
+    <div class="game-panel">
+      <div class="game-header">
+        <div class="game-room-name" id="game-room-name">—</div>
+        <div class="game-status-msg" id="game-status-msg"></div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-player">
+          <div class="score-name" id="score-p1-name">—</div>
+          <div class="score-symbol score-x">✕</div>
+        </div>
+        <div class="score-vs">VS</div>
+        <div class="score-player">
+          <div class="score-name" id="score-p2-name">—</div>
+          <div class="score-symbol score-o">○</div>
+        </div>
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <div class="game-actions">
+        <button class="btn btn-ghost btn-sm" id="restart-btn" onclick="doRestart()" style="display:none">🔄 إعادة اللعبة</button>
+        <button class="btn btn-ghost btn-sm" onclick="leaveGame()">← مغادرة الغرفة</button>
+      </div>
+
+      <div class="stats-mini" id="stats-mini">
+        <div class="stats-mini-title">إحصائياتك</div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-val stat-win" id="stat-wins">—</div><div class="stat-lbl">فوز</div></div>
+          <div class="stat-item"><div class="stat-val stat-loss" id="stat-losses">—</div><div class="stat-lbl">خسارة</div></div>
+          <div class="stat-item"><div class="stat-val stat-draw" id="stat-draws">—</div><div class="stat-lbl">تعادل</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+// ════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════
+const API_URL = "https://script.google.com/macros/s/AKfycby_G0TgZuhUB1kumx5TRuuP3DfnoCXHZe1EZKkeF0gibqToEr2hYVW10TQIWxF2KbAi/exec";
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let state = {
+  token      : localStorage.getItem("xo_token")       || null,
+  username   : localStorage.getItem("xo_username")    || null,
+  displayName: localStorage.getItem("xo_displayname") || null,
+  currentServerId   : null,
+  currentServerName : null,
+  currentRoomId     : null,
+  currentRole       : null,   
+  lastChatTs        : null,
+  pollTimer         : null,
+  gameOver          : false,
+  modalAction       : null
+};
+
+// ════════════════════════════════════════════
+//  API — JSONP helper
+// ════════════════════════════════════════════
+let _cbCounter = 0;
+
+function api(params) {
+  return new Promise((resolve, reject) => {
+    const cbName = "__xocb_" + (++_cbCounter);
+    const url = buildUrl(params, cbName);
+
+    const script = document.createElement("script");
+    const timer  = setTimeout(() => {
+      cleanup(); reject(new Error("timeout"));
+    }, 12000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(data) { cleanup(); resolve(data); };
+    script.onerror = function() { cleanup(); reject(new Error("network_error")); };
+    script.src = url;
+    document.head.appendChild(script);
+  });
+}
+
+function buildUrl(params, cb) {
+  params = Object.assign({ callback: cb }, params);
+  if (state.token) params.token = state.token;
+  const qs = Object.entries(params)
+    .map(([k,v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v))
+    .join("&");
+  return API_URL + "?" + qs;
+}
+
+// Helpers
+function v(id) { return document.getElementById(id).value; }
+function esc(str) { return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : ""; }
+function setError(id, msg) { document.getElementById(id).textContent = msg; }
+function setBusy(id, busy) { document.getElementById(id).disabled = busy; }
+function friendlyError(err) { return err || "حدث خطأ في معالجة طلبك بالسيرفر"; }
+
+// ════════════════════════════════════════════
+//  VIEWS
+// ════════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("navbar").style.display = (id === "view-auth") ? "none" : "";
+}
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach((b,i) =>
+    b.classList.toggle("active", (i === 0) === (tab === "login")));
+  document.getElementById("login-form").style.display    = tab === "login"    ? "" : "none";
+  document.getElementById("register-form").style.display = tab === "register" ? "" : "none";
+}
+
+async function doLogin() {
+  const username = v("login-username").trim().toLowerCase();
+  const password = v("login-password");
+  setError("login-error", "");
+  setBusy("login-btn", true);
+  try {
+    const res = await api({ action: "login", username, password });
+    if (!res.ok) { setError("login-error", friendlyError(res.error)); return; }
+    saveSession(res.token, res.username, res.displayName);
+    showServers();
+  } catch(e) { setError("login-error", "خطأ في الاتصال"); }
+  finally { setBusy("login-btn", false); }
+}
+
+async function doRegister() {
+  const username    = v("reg-username").trim().toLowerCase();
+  const displayName = v("reg-displayname").trim();
+  const password    = v("reg-password");
+  setError("register-error", "");
+  setBusy("register-btn", true);
+  try {
+    const res = await api({ action: "register", username, displayName, password });
+    if (!res.ok) { setError("register-error", friendlyError(res.error)); return; }
+    toast("تم إنشاء الحساب! سجل دخولك الآن ✓", "success");
+    switchTab("login");
+    document.getElementById("login-username").value = username;
+  } catch(e) { setError("register-error", "خطأ في الاتصال"); }
+  finally { setBusy("register-btn", false); }
+}
+
+function saveSession(token, username, displayName) {
+  state.token = token; state.username = username; state.displayName = displayName;
+  localStorage.setItem("xo_token", token);
+  localStorage.setItem("xo_username", username);
+  localStorage.setItem("xo_displayname", displayName);
+  document.getElementById("nav-user-info").innerHTML = `مرحباً، <span>${displayName}</span>`;
+}
+
+async function logout() {
+  stopPolling();
+  try { await api({ action: "logout" }); } catch(_) {}
+  localStorage.removeItem("xo_token");
+  localStorage.removeItem("xo_username");
+  localStorage.removeItem("xo_displayname");
+  Object.assign(state, { token:null, username:null, displayName:null, currentServerId:null, currentRoomId:null, currentRole:null });
+  showView("view-auth");
+}
+
+// ════════════════════════════════════════════
+//  SERVERS
+// ════════════════════════════════════════════
+async function showServers() {
+  stopPolling();
+  state.currentRoomId = null;
+  showView("view-servers");
+  if(state.token && state.displayName) {
+    document.getElementById("nav-user-info").innerHTML = `مرحباً، <span>${state.displayName}</span>`;
+  }
+  const grid = document.getElementById("servers-grid");
+  grid.innerHTML = `<div class="empty-state"><div class="spinner"></div></div>`;
+  try {
+    const res = await api({ action: "getServers" });
+    if (!res.ok) { toast(friendlyError(res.error), "error"); return; }
+    renderServers(res.servers);
+    loadStats(); 
+  } catch(e) { toast("تعذّر تحميل السيرفرات", "error"); grid.innerHTML=""; }
+}
+
+function renderServers(servers) {
+  const grid = document.getElementById("servers-grid");
+  if (!servers || !servers.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🌐</div>لا توجد سيرفرات بعد — أنشئ أول واحد!</div>`;
+    return;
+  }
+  grid.innerHTML = servers.map(s => `
+    <div class="card" onclick="enterServer('${s.id}','${esc(s.name || s.serverName)}')">
+      <div class="card-title">${esc(s.name || s.serverName)}</div>
+      <div class="card-sub">بواسطة ${esc(s.owner)}</div>
+      <div class="card-actions">
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();enterServer('${s.id}','${esc(s.name || s.serverName)}')">دخول</button>
+        ${s.owner===state.username?`<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteServer('${s.id}')">حذف</button>`:""}
+      </div>
+    </div>`).join("");
+}
+
+function openCreateServer() {
+  showModal("إنشاء سيرفر جديد",
+    `<div class="form-group"><label>اسم السيرفر</label>
+     <input type="text" id="modal-input-1" placeholder="سيرفر العائلة" maxlength="40"></div>`,
+    "createServer");
+}
+
+async function deleteServer(id) {
+  if (!confirm("هل أنت متأكد من حذف هذا السيرفر؟")) return;
+  const res = await api({ action: "deleteServer", serverId: id });
+  if (res.ok) { toast("تم حذف السيرفر", "success"); showServers(); }
+  else toast(friendlyError(res.error), "error");
+}
+
+// ════════════════════════════════════════════
+//  ROOMS
+// ════════════════════════════════════════════
+async function enterServer(serverId, serverName) {
+  state.currentServerId   = serverId;
+  state.currentServerName = serverName;
+  document.getElementById("room-server-name").textContent = serverName;
+  document.getElementById("rooms-title").textContent = "غرف — " + serverName;
+  showView("view-rooms");
+  await loadRooms();
+}
+
+async function loadRooms() {
+  const grid = document.getElementById("rooms-grid");
+  grid.innerHTML = `<div class="empty-state"><div class="spinner"></div></div>`;
+  try {
+    const res = await api({ action: "getRooms", serverId: state.currentServerId });
+    if (!res.ok) { toast(friendlyError(res.error), "error"); return; }
+    renderRooms(res.rooms);
+  } catch(e) { toast("تعذّر تحميل الغرف", "error"); grid.innerHTML=""; }
+}
+
+function renderRooms(rooms) {
+  const grid = document.getElementById("rooms-grid");
+  if (!rooms || !rooms.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🚪</div>لا توجد غرف — أنشئ أول واحدة!</div>`;
+    return;
+  }
+  grid.innerHTML = rooms.map(r => `
+    <div class="card room-card" onclick="enterRoom('${r.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="card-title">${esc(r.name || r.roomName)}</div>
+        <span class="room-badge badge-${r.status}">${r.status==="waiting"?"منتظر":"يلعب"}</span>
+      </div>
+      <div class="card-sub" style="margin-top:6px">
+        X: ${esc(r.player1||"—")} &nbsp;|&nbsp; O: ${esc(r.player2||"—")}
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();enterRoom('${r.id}')">
+          ${r.player1===state.username||r.player2===state.username?"دخول":"انضمام"}
+        </button>
+      </div>
+    </div>`).join("");
+}
+
+function openCreateRoom() {
+  showModal("إنشاء غرفة جديدة",
+    `<div class="form-group"><label>اسم الغرفة</label>
+     <input type="text" id="modal-input-1" placeholder="غرفة الأبطال" maxlength="40"></div>`,
+    "createRoom");
+}
+
+async function enterRoom(roomId) {
+  try {
+    const res = await api({ action: "joinRoom", roomId });
+    if (!res.ok) { toast(friendlyError(res.error), "error"); return; }
+    state.currentRoomId = roomId;
+    state.currentRole   = res.role;
+    state.lastChatTs    = null;
+    state.gameOver      = false;
+    showView("view-game");
+    await refreshGameState();
+    await loadStats();
+    startPolling();
+  } catch(e) { toast("خطأ في الانضمام للغرفة", "error"); }
+}
+
+async function leaveGame() {
+  stopPolling();
+  if (state.currentRoomId) {
+    try { await api({ action: "leaveRoom", roomId: state.currentRoomId }); } catch(_){}
+  }
+  state.currentRoomId = null;
+  await loadRooms();
+  showView("view-rooms");
+}
+
+// ════════════════════════════════════════════
+//  GAME ENGINE
+// ════════════════════════════════════════════
+async function refreshGameState() {
+  if (!state.currentRoomId) return;
+  try {
+    const res = await api({ action: "getRoomState", roomId: state.currentRoomId });
+    if (!res.ok) return;
+    renderGame(res.room, res.game, res.role || state.currentRole);
+    await fetchChatMessages();
+  } catch(_) {}
+}
+
+function renderGame(room, game, role) {
+  if (role) state.currentRole = role;
+
+  document.getElementById("game-room-name").textContent   = room.name || room.roomName || "—";
+  document.getElementById("score-p1-name").textContent    = room.player1 || "—";
+  document.getElementById("score-p2-name").textContent    = room.player2 || "انتظار خصم...";
+
+  const board      = document.getElementById("board");
+  const cells      = game ? game.board : Array(9).fill("");
+  const isMyTurn   = game && game.currentTurn === state.username;
+  state.gameOver   = game ? (game.status !== "playing") : false;
+
+  board.innerHTML = cells.map((cell, idx) => {
+    let classes = "cell";
+    if (cell === "X") classes += " x-mark taken";
+    if (cell === "O") classes += " o-mark taken";
+    if (!isMyTurn || state.gameOver) classes += " disabled";
+    
+    if (game && game.winningLine && game.winningLine.includes(idx)) {
+      classes += " winning-cell";
+    }
+    return `<div class="${classes}" onclick="makeMove(${idx})">${cell === "X" ? "✕" : cell === "O" ? "○" : ""}</div>`;
+  }).join("");
+
+  const statusMsg = document.getElementById("game-status-msg");
+  const restartBtn = document.getElementById("restart-btn");
+
+  if (room.status === "waiting") {
+    statusMsg.className = "game-status-msg status-waiting";
+    statusMsg.textContent = "في انتظار دخول لاعب آخر...";
+    restartBtn.style.display = "none";
+  } else if (game) {
+    restartBtn.style.display = state.gameOver ? "" : "none";
+    if (game.status === "playing") {
+      statusMsg.className = isMyTurn ? "game-status-msg status-your-turn" : "game-status-msg status-their-turn";
+      statusMsg.textContent = isMyTurn ? "دورك الآن!" : `دور الخصم (${game.currentTurn})...`;
+    } else if (game.status === "draw") {
+      statusMsg.className = "game-status-msg status-draw";
+      statusMsg.textContent = "تعادل!";
+    } else if (game.status === "won") {
+      const iWon = game.winner === state.username;
+      statusMsg.className = iWon ? "game-status-msg status-won" : "game-status-msg status-lost";
+      statusMsg.textContent = iWon ? "مبروك! لقد فزت 🎉" : "للأسف، خسرت المباراة 💔";
+    }
+  }
+}
+
+async function makeMove(index) {
+  if (state.gameOver) return;
+  try {
+    const res = await api({ action: "makeMove", roomId: state.currentRoomId, cellIndex: index });
+    if (!res.ok) { toast(friendlyError(res.error), "error"); return; }
+    renderGame(res.room, res.game, state.currentRole);
+  } catch(e) { toast("خطأ أثناء إرسال الخطوة", "error"); }
+}
+
+async function doRestart() {
+  try {
+    const res = await api({ action: "restartGame", roomId: state.currentRoomId });
+    if (res.ok) {
+      toast("تم إعادة تهيئة اللعبة", "success");
+      renderGame(res.room, res.game, state.currentRole);
+    } else {
+      toast(friendlyError(res.error), "error");
+    }
+  } catch(e) { toast("خطأ أثناء إعادة اللعبة", "error"); }
+}
+
+// ════════════════════════════════════════════
+//  CHAT ENGINE
+// ════════════════════════════════════════════
+async function fetchChatMessages() {
+  if (!state.currentRoomId) return;
+  try {
+    const params = { action: "getChat", roomId: state.currentRoomId };
+    if (state.lastChatTs) params.since = state.lastChatTs;
+    const res = await api(params);
+    if (res.ok && res.messages && res.messages.length > 0) {
+      const container = document.getElementById("chat-messages");
+      res.messages.forEach(msg => {
+        const isMine = msg.username === state.username;
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `chat-msg ${isMine ? 'mine' : 'theirs'}`;
+        msgDiv.innerHTML = `
+          <div class="msg-name">${esc(msg.displayName)}</div>
+          <div class="msg-bubble">${esc(msg.text)}</div>
+        `;
+        container.appendChild(msgDiv);
+        state.lastChatTs = msg.timestamp;
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+  } catch(_) {}
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById("chat-input");
+  const text = input.value.trim();
+  if (!text || !state.currentRoomId) return;
+  input.value = "";
+  try {
+    await api({ action: "sendChat", roomId: state.currentRoomId, text: text });
+    await fetchChatMessages();
+  } catch(e) { toast("تعذر إرسال الرسالة", "error"); }
+}
+
+// ════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════
+async function loadStats() {
+  try {
+    const res = await api({ action: "getStats" });
+    if (res.ok && res.stats) {
+      document.getElementById("stat-wins").textContent = res.stats.wins || 0;
+      document.getElementById("stat-losses").textContent = res.stats.losses || 0;
+      document.getElementById("stat-draws").textContent = res.stats.draws || 0;
+    }
+  } catch(_) {}
+}
+
+// ════════════════════════════════════════════
+//  POLLING ENGINE
+// ════════════════════════════════════════════
+function startPolling() {
+  stopPolling();
+  state.pollTimer = setInterval(refreshGameState, 2000);
+}
+function stopPolling() {
+  if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+}
+
+// ════════════════════════════════════════════
+//  MODAL SYSTEM (الحل النهائي لعدم التوافق)
+// ════════════════════════════════════════════
+function showModal(title, formHtml, action) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-form").innerHTML = formHtml;
+  state.modalAction = action;
+  document.getElementById("modal-overlay").classList.add("open");
+  setTimeout(() => {
+    const input = document.getElementById("modal-input-1");
+    if(input) input.focus();
+  }, 50);
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === "modal-overlay" || e.target.classList.contains("btn-ghost")) {
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+}
+
+async function confirmModal() {
+  const inputEl = document.getElementById("modal-input-1");
+  if (!inputEl) return;
+  
+  const inputVal = inputEl.value.trim();
+  if (!inputVal) { 
+    toast("من فضلك اكتب اسماً أولاً!", "error"); 
+    return; 
+  }
+
+  setBusy("modal-confirm-btn", true);
+
+  try {
+    if (state.modalAction === "createServer") {
+      // إرسال جميع المسميات المتوقعة (name و serverName) لعدم حدوث تعارض مع الـ Backend
+      const res = await api({ 
+        action: "createServer", 
+        name: inputVal,
+        serverName: inputVal
+      });
+      
+      if (res.ok) {
+        toast("تم إنشاء السيرفر بنجاح ✓", "success");
+        document.getElementById("modal-overlay").classList.remove("open");
+        showServers();
+      } else {
+        toast(friendlyError(res.error), "error");
+      }
+    } else if (state.modalAction === "createRoom") {
+      // إرسال جميع المسميات المتوقعة (name و roomName) لعدم حدوث تعارض مع الـ Backend
+      const res = await api({ 
+        action: "createRoom", 
+        serverId: state.currentServerId, 
+        name: inputVal,
+        roomName: inputVal
+      });
+      
+      if (res.ok) {
+        toast("تم إنشاء الغرفة بنجاح ✓", "success");
+        document.getElementById("modal-overlay").classList.remove("open");
+        enterRoom(res.roomId);
+      } else {
+        toast(friendlyError(res.error), "error");
+      }
+    }
+  } catch(e) {
+    toast("حدث خطأ في الاتصال بالسيرفر", "error");
+  } finally {
+    setBusy("modal-confirm-btn", false);
+  }
+}
+
+// ════════════════════════════════════════════
+//  TOAST SYSTEM
+// ════════════════════════════════════════════
+function toast(msg, type = "") {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+window.addEventListener("DOMContentLoaded", () => {
+  if (state.token) {
+    showServers();
+  } else {
+    showView("view-auth");
+  }
+});
+</script>
+</body>
+</html>
